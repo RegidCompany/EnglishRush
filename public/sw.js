@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "englishrush-shell-v3";
+const CACHE_NAME = "englishrush-shell-v4";
 
 const CORE_ASSETS = [
     "./",

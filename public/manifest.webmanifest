@@ -7,9 +7,12 @@
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
-    "background_color": "#101114",
-    "theme_color": "#101114",
-    "categories": ["education", "productivity"],
+    "background_color": "#050506",
+    "theme_color": "#050506",
+    "categories": [
+        "education",
+        "productivity"
+    ],
     "prefer_related_applications": false,
     "icons": [
         {
