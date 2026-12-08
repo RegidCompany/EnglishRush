@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "englishrush-shell-v2";
+const CACHE_NAME = "englishrush-shell-v3";
 
 const CORE_ASSETS = [
     "./",
@@ -39,7 +39,8 @@ self.addEventListener("fetch", event => {
 
     if (
         request.method !== "GET" ||
-        url.origin !== self.location.origin
+        url.origin !== self.location.origin ||
+        url.pathname.startsWith("/api/")
     ) {
         return;
     }

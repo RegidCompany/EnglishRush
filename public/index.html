@@ -2523,8 +2523,82 @@ body {
     }
 }
 /* ENGLISHRUSH LEARNING FIX V3 */
+
+/* ===== v3: Telegram Mini App, синхронизация, режимы обучения ===== */
+.local-dot.is-busy { background: var(--orange); animation: syncPulse 1s ease-in-out infinite; }
+.local-dot.is-error { background: var(--red); }
+.local-dot.is-off { background: var(--muted); }
+@keyframes syncPulse { 50% { opacity: .35; } }
+
+@media (max-width: 390px) {
+    .local-badge { display: flex; font-size: 9px; padding: 7px 9px; gap: 6px; }
+}
+
+.study-prefs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.pref-chip {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    border-radius: 30px;
+    padding: 8px 13px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.pref-chip.is-on {
+    color: var(--orange2);
+    border-color: #ff8a2466;
+    background: #ff8a2414;
+}
+
+.study-word-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 27px;
+}
+.study-word-row .study-word { margin-top: 0; }
+
+.speak-btn {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #ffffff18;
+    background: var(--panel3);
+    color: var(--orange2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.speak-btn:active { transform: scale(.93); }
+
+.answer-form { width: 100%; max-width: 420px; }
+.answer-input {
+    width: 100%;
+    background: #111216;
+    color: #fff;
+    border: 1px solid #ffffff1f;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 17px;
+    text-align: center;
+    outline: none;
+}
+.answer-input:focus { border-color: var(--orange); }
+
+
+.study-translation-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.study-translation-row .study-translation { margin-top: 0; }
+
+.typed-line { margin-top: 14px; font-size: 12px; color: var(--muted); }
+.typed-line.is-ok { color: var(--green); }
+.typed-line.is-close { color: #ffba7b; }
+.typed-line.is-bad { color: var(--red); }
 </style>
 <!-- ENGLISHRUSH PWA HEAD -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -2540,12 +2614,36 @@ body {
 <script>
 "use strict";
 
-const STORAGE_KEY = "englishrush.data.v1";
+// Telegram Mini App: если приложение открыто внутри Telegram,
+// слова синхронизируются с аккаунтом через Cloudflare Worker.
+const tg = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData)
+    ? window.Telegram.WebApp
+    : null;
+const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+    ? tg.initDataUnsafe.user
+    : null;
+
+const STORAGE_KEY = "englishrush.data.v1" + (tgUser ? ".tg" + tgUser.id : "");
+const PREFS_KEY = "englishrush.prefs.v1";
+const API_SYNC_URL = "/api/sync";
+
+const SYNC = {
+    enabled: Boolean(tg),
+    status: tg ? "syncing" : "off",
+    timer: null,
+    inFlight: false,
+    again: false
+};
+
+let localVersion = 0;
 
 const defaultState = {
     version: 1,
-    tasks: []
+    tasks: [],
+    deleted: {}
 };
+
+const prefs = loadPrefs();
 
 let state = loadState();
 let currentView = "home";
@@ -2555,6 +2653,27 @@ let studySession = null;
 
 const app = document.getElementById("app");
 const toastElement = document.getElementById("toast");
+
+const TG_BACK = Boolean(
+    tg && tg.BackButton && tg.isVersionAtLeast && tg.isVersionAtLeast("6.1")
+);
+
+if (tg) {
+    try { tg.ready(); tg.expand(); } catch (error) { console.warn(error); }
+
+    try {
+        tg.setHeaderColor("#101114");
+        tg.setBackgroundColor("#101114");
+    } catch (error) { /* старые версии Telegram */ }
+
+    try {
+        if (tg.isVersionAtLeast("7.7")) tg.disableVerticalSwipes();
+    } catch (error) { /* не критично */ }
+
+    if (TG_BACK) {
+        try { tg.BackButton.onClick(handleTelegramBack); } catch (error) { console.warn(error); }
+    }
+}
 
 const UI_ICONS = {
     home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/>',
@@ -2567,7 +2686,8 @@ const UI_ICONS = {
     search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
     edit: '<path d="m15 5 4 4"/><path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16z"/>',
     close: '<path d="m18 6-12 12M6 6l12 12"/>',
-    spark: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>'
+    spark: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
+    volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'
 };
 
 function uiIcon(name, size = 22) {
@@ -2583,27 +2703,549 @@ function uiIcon(name, size = 22) {
         stroke-linejoin="round"
         aria-hidden="true">${UI_ICONS[name] || UI_ICONS.book}</svg>`;
 }
+function loadPrefs() {
+    const defaults = { typing: true };
+
+    try {
+        const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
+
+        if (raw && typeof raw === "object") {
+            return { typing: raw.typing !== false };
+        }
+    } catch (error) { /* используем значения по умолчанию */ }
+
+    return defaults;
+}
+
+function togglePref(name) {
+    if (!Object.prototype.hasOwnProperty.call(prefs, name)) return;
+
+    prefs[name] = !prefs[name];
+
+    try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch (error) { /* не критично */ }
+
+    render();
+}
+
+function normalizeState(data) {
+    if (!data || !Array.isArray(data.tasks)) {
+        throw new Error("Invalid saved data");
+    }
+
+    const deleted = {};
+
+    if (data.deleted && typeof data.deleted === "object" && !Array.isArray(data.deleted)) {
+        for (const [id, at] of Object.entries(data.deleted)) {
+            if (typeof at === "string") deleted[id] = at;
+        }
+    }
+
+    return {
+        version: 1,
+        deleted,
+        tasks: data.tasks
+            .filter(task => task && task.id)
+            .map(task => ({
+                ...task,
+                words: Array.isArray(task.words)
+                    ? task.words.filter(word => word && word.id)
+                    : []
+            }))
+    };
+}
+
 function loadState() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredCloneSafe(defaultState);
 
-        const data = JSON.parse(raw);
-
-        if (!data || !Array.isArray(data.tasks)) {
-            throw new Error("Invalid saved data");
-        }
-
-        return {
-            version: 1,
-            tasks: data.tasks.map(task => ({
-                ...task,
-                words: Array.isArray(task.words) ? task.words : []
-            }))
-        };
+        return normalizeState(JSON.parse(raw));
     } catch (error) {
         console.error("EnglishRush storage error:", error);
         return structuredCloneSafe(defaultState);
+    }
+}
+
+function itemTime(item) {
+    const time = Date.parse(item && (item.updatedAt || item.createdAt));
+    return Number.isFinite(time) ? time : 0;
+}
+
+// Слияние двух состояний: побеждает более свежая версия задания/слова,
+// удаления (tombstones) всегда сохраняются. Одинаково работает на сервере.
+function mergeStates(a, b) {
+    const deleted = {};
+
+    for (const source of [a, b]) {
+        for (const [id, at] of Object.entries((source && source.deleted) || {})) {
+            if (!deleted[id] || String(at) > String(deleted[id])) deleted[id] = at;
+        }
+    }
+
+    const taskMap = new Map();
+
+    for (const source of [a, b]) {
+        for (const task of (source && source.tasks) || []) {
+            if (!task || !task.id || deleted[task.id]) continue;
+
+            let entry = taskMap.get(task.id);
+
+            if (!entry) {
+                entry = { meta: task, words: new Map() };
+                taskMap.set(task.id, entry);
+            } else if (itemTime(task) >= itemTime(entry.meta)) {
+                entry.meta = task;
+            }
+
+            for (const word of task.words || []) {
+                if (!word || !word.id || deleted[word.id]) continue;
+
+                const existing = entry.words.get(word.id);
+
+                if (!existing || itemTime(word) >= itemTime(existing)) {
+                    entry.words.set(word.id, word);
+                }
+            }
+        }
+    }
+
+    const byCreated = (x, y) =>
+        String(x.createdAt || "").localeCompare(String(y.createdAt || "")) ||
+        String(x.id).localeCompare(String(y.id));
+
+    const tasks = [...taskMap.values()]
+        .map(entry => ({
+            ...entry.meta,
+            words: [...entry.words.values()].sort(byCreated)
+        }))
+        .sort(byCreated);
+
+    return structuredCloneSafe({ version: 1, deleted, tasks });
+}
+
+function stableStringify(value) {
+    if (Array.isArray(value)) {
+        return "[" + value.map(stableStringify).join(",") + "]";
+    }
+
+    if (value && typeof value === "object") {
+        return "{" + Object.keys(value).sort().map(key =>
+            JSON.stringify(key) + ":" + stableStringify(value[key])
+        ).join(",") + "}";
+    }
+
+    return JSON.stringify(value);
+}
+
+function renderSyncBadge() {
+    const labels = {
+        off: ["is-off", "Только на устройстве"],
+        idle: ["", "Синхронизировано"],
+        syncing: ["is-busy", "Синхронизация…"],
+        error: ["is-error", "Нет связи"],
+        auth: ["is-error", "Открой из Telegram"]
+    };
+
+    const [dotClass, text] = labels[SYNC.status] || labels.off;
+
+    return `
+        <div class="local-badge" id="sync-badge">
+            <span class="local-dot ${dotClass}"></span>
+            ${text}
+        </div>`;
+}
+
+function setSyncStatus(status) {
+    SYNC.status = status;
+
+    const badge = document.getElementById("sync-badge");
+    if (badge) badge.outerHTML = renderSyncBadge();
+}
+
+function scheduleSync(delay = 700) {
+    if (!SYNC.enabled) return;
+
+    clearTimeout(SYNC.timer);
+    SYNC.timer = setTimeout(syncNow, delay);
+}
+
+function isUserBusy() {
+    const active = document.activeElement;
+
+    return Boolean(
+        modal ||
+        currentView === "study" ||
+        (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"))
+    );
+}
+
+function applyMergedState(merged) {
+    if (stableStringify(merged) === stableStringify(state)) return;
+
+    state = merged;
+
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+        console.error("Could not save synced data:", error);
+    }
+
+    if (!isUserBusy()) render();
+}
+
+async function syncNow() {
+    if (!SYNC.enabled) return;
+
+    clearTimeout(SYNC.timer);
+
+    if (SYNC.inFlight) {
+        SYNC.again = true;
+        return;
+    }
+
+    SYNC.inFlight = true;
+
+    const startedVersion = localVersion;
+
+    if (SYNC.status !== "idle") setSyncStatus("syncing");
+
+    try {
+        const response = await fetch(API_SYNC_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "tma " + tg.initData
+            },
+            body: JSON.stringify({ state })
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            setSyncStatus("auth");
+            return;
+        }
+
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const data = await response.json();
+        let merged = normalizeState(data.state);
+
+        // Пока шёл запрос, пользователь успел что-то изменить.
+        if (localVersion !== startedVersion) {
+            merged = mergeStates(state, merged);
+            SYNC.again = true;
+        }
+
+        applyMergedState(merged);
+        setSyncStatus("idle");
+    } catch (error) {
+        console.warn("EnglishRush sync failed:", error);
+        setSyncStatus("error");
+    } finally {
+        SYNC.inFlight = false;
+
+        if (SYNC.again) {
+            SYNC.again = false;
+            scheduleSync(300);
+        }
+    }
+}
+
+function confirmAction(message) {
+    return new Promise(resolve => {
+        if (tg && typeof tg.showConfirm === "function" && tg.isVersionAtLeast("6.2")) {
+            try {
+                tg.showConfirm(message, ok => resolve(Boolean(ok)));
+                return;
+            } catch (error) { /* ниже запасной вариант */ }
+        }
+
+        resolve(window.confirm(message));
+    });
+}
+
+function updateTelegramBackButton() {
+    if (!TG_BACK) return;
+
+    try {
+        if (currentView === "home" && !modal) tg.BackButton.hide();
+        else tg.BackButton.show();
+    } catch (error) { /* не критично */ }
+}
+
+function handleTelegramBack() {
+    if (modal) { closeModal(); return; }
+    if (currentView === "study") { exitStudy(); return; }
+    if (currentView === "detail") { setView("tasks"); return; }
+    if (currentView !== "home") setView("home");
+}
+
+// ---- Озвучка, случайный порядок, проверка ответов ----
+
+function canSpeak() {
+    return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+}
+
+function speakText(text) {
+    if (!canSpeak() || !text) return;
+
+    try {
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(String(text));
+        utterance.lang = "en-US";
+        utterance.rate = 0.9;
+
+        window.speechSynthesis.speak(utterance);
+    } catch (error) { /* озвучка недоступна */ }
+}
+
+function shuffleInPlace(list) {
+    for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+    }
+
+    return list;
+}
+
+function normalizeAnswer(text) {
+    return String(text || "")
+        .toLowerCase()
+        .replace(/[’`´]/g, "'")
+        .replace(/[.,!?;:"“”()\[\]]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function stripArticle(text) {
+    return text.replace(/^(to|a|an|the)\s+/, "");
+}
+
+// «color / colour», «run; sprint», «run (away)» — принимаем любой вариант.
+function answerVariants(english) {
+    const raw = String(english || "");
+    const candidates = [raw, raw.replace(/\([^)]*\)/g, " ")];
+
+    raw.split(/[;/|,]/).forEach(part => {
+        candidates.push(part, part.replace(/\([^)]*\)/g, " "));
+    });
+
+    return [...new Set(
+        candidates.map(item => stripArticle(normalizeAnswer(item))).filter(Boolean)
+    )];
+}
+
+function editDistance(a, b) {
+    const previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+
+    for (let i = 1; i <= a.length; i++) {
+        let diagonal = previous[0];
+        previous[0] = i;
+
+        for (let j = 1; j <= b.length; j++) {
+            const temp = previous[j];
+
+            previous[j] = Math.min(
+                previous[j] + 1,
+                previous[j - 1] + 1,
+                diagonal + (a[i - 1] === b[j - 1] ? 0 : 1)
+            );
+
+            diagonal = temp;
+        }
+    }
+
+    return previous[b.length];
+}
+
+function checkTypedAnswer(input, english) {
+    const typed = stripArticle(normalizeAnswer(input));
+
+    if (!typed) return "empty";
+
+    let bestDistance = Infinity;
+    let bestLength = 0;
+
+    for (const variant of answerVariants(english)) {
+        if (variant === typed) return "correct";
+
+        const distance = editDistance(typed, variant);
+
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            bestLength = variant.length;
+        }
+    }
+
+    const tolerance = bestLength >= 10 ? 2 : bestLength >= 5 ? 1 : 0;
+
+    return bestDistance <= tolerance ? "close" : "wrong";
+}
+
+function submitTypedAnswer(value) {
+    const session = studySession;
+
+    if (!session || !session.current || session.revealed) return;
+
+    const word = getStudyWord(session.current);
+    if (!word) return;
+
+    const result = checkTypedAnswer(value, word.english);
+
+    if (result === "empty") {
+        showToast("Напиши ответ или нажми «Не знаю»");
+        return;
+    }
+
+    session.typed = { value: String(value).trim(), result };
+    session.revealed = true;
+    session.pendingRating =
+        result === "correct" ? null : result === "close" ? "hard" : "again";
+
+    render();
+}
+
+// ---- Импорт и экспорт слов ----
+
+function parseBulkWords(text) {
+    const words = [];
+    let skipped = 0;
+
+    for (const rawLine of String(text || "").split(/\r?\n/)) {
+        const line = rawLine.trim().replace(/^\d+[.)]\s+/, "");
+
+        if (!line) continue;
+
+        const match = line.match(/\s+[-–—]\s+|\t+|\s*;\s*|\s*=\s*/);
+
+        if (!match) { skipped++; continue; }
+
+        const english = line.slice(0, match.index).trim();
+        const russian = line.slice(match.index + match[0].length).trim();
+
+        if (!english || !russian) { skipped++; continue; }
+
+        words.push({
+            english: english.slice(0, 100),
+            russian: russian.slice(0, 180)
+        });
+    }
+
+    return { words, skipped };
+}
+
+function submitBulkWords(form) {
+    const text = String(new FormData(form).get("text") || "").trim();
+
+    if (!text) {
+        showToast("Вставь слова или данные для импорта");
+        return;
+    }
+
+    // Полный экспорт из старой версии (JSON) — сливаем с текущими данными.
+    if (text.startsWith("{")) {
+        try {
+            const imported = normalizeState(JSON.parse(text));
+
+            state = mergeStates(state, imported);
+            saveState();
+            modal = null;
+            render();
+            showToast("Данные импортированы");
+        } catch (error) {
+            showToast("Не удалось прочитать данные");
+        }
+
+        return;
+    }
+
+    const { words, skipped } = parseBulkWords(text);
+
+    if (!words.length) {
+        showToast("Не нашёл ни одной пары «слово - перевод»");
+        return;
+    }
+
+    let task = form.dataset.taskId ? getTask(form.dataset.taskId) : null;
+    const baseTime = Date.now();
+
+    if (!task) {
+        const nowIso = new Date(baseTime).toISOString();
+
+        task = {
+            id: makeId(),
+            name: "Импорт",
+            description: "Слова, добавленные списком",
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            words: []
+        };
+
+        state.tasks.push(task);
+    }
+
+    const known = new Set(task.words.map(word => word.english.toLowerCase()));
+    let added = 0;
+    let duplicates = 0;
+
+    words.forEach(item => {
+        const key = item.english.toLowerCase();
+
+        if (known.has(key)) { duplicates++; return; }
+
+        known.add(key);
+
+        const stamp = new Date(baseTime + added).toISOString();
+
+        task.words.push({
+            id: makeId(),
+            english: item.english,
+            russian: item.russian,
+            createdAt: stamp,
+            updatedAt: stamp,
+            mastered: false
+        });
+
+        added++;
+    });
+
+    saveState();
+    modal = null;
+    render();
+
+    const notes = [];
+    if (duplicates) notes.push(`повторов: ${duplicates}`);
+    if (skipped) notes.push(`пропущено строк: ${skipped}`);
+
+    showToast(`Добавлено слов: ${added}` + (notes.length ? ` (${notes.join(", ")})` : ""));
+}
+
+function exportTask(taskId) {
+    const task = getTask(taskId);
+    if (!task) return;
+
+    const text = task.words.map(word => `${word.english} - ${word.russian}`).join("\n");
+
+    const fallback = () => {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+
+        try { document.execCommand("copy"); } catch (error) { /* ничего */ }
+
+        area.remove();
+        showToast("Слова скопированы");
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => showToast("Слова скопированы"))
+            .catch(fallback);
+    } else {
+        fallback();
     }
 }
 
@@ -2614,6 +3256,8 @@ function structuredCloneSafe(value) {
 function saveState() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localVersion += 1;
+        scheduleSync();
         return true;
     } catch (error) {
         console.error("Could not save data:", error);
@@ -2774,10 +3418,7 @@ function renderHeader() {
                 <div class="topbar-label">${heading[0]}</div>
                 <h1>${escapeHtml(heading[1])}</h1>
             </div>
-            <div class="local-badge">
-                <span class="local-dot"></span>
-                Данные на этом устройстве
-            </div>
+            ${renderSyncBadge()}
         </header>`;
 }
 
@@ -2953,6 +3594,10 @@ function renderTasks() {
                         Все слова
                     </button>
 
+                    <button class="secondary-btn" data-action="bulk-words">
+                        Импорт
+                    </button>
+
                     <button class="primary-btn" data-action="new-task">
                         ＋ Создать задание
                     </button>
@@ -3011,6 +3656,8 @@ function renderTaskDetail() {
                     <button class="secondary-btn" data-action="edit-task" data-id="${escapeHtml(task.id)}">${uiIcon("edit", 15)} Изменить</button>
                     <button class="danger-btn" data-action="delete-task" data-id="${escapeHtml(task.id)}">${uiIcon("close", 15)} Удалить задание</button>
                     <button class="primary-btn" data-action="new-word" data-task-id="${escapeHtml(task.id)}">＋ Добавить слово</button>
+                    <button class="secondary-btn" data-action="bulk-words" data-task-id="${escapeHtml(task.id)}">Добавить списком</button>
+                    ${task.words.length ? `<button class="secondary-btn" data-action="export-task" data-task-id="${escapeHtml(task.id)}">Копировать списком</button>` : ""}
                 </div>
             </div>
 
@@ -3219,6 +3866,9 @@ function startStudy(taskId = null, mode = "scheduled") {
         wordId: entry.wordId
     }));
 
+    // Все слова идут в случайном порядке.
+    shuffleInPlace(studyCards);
+
     studySession = {
         mode: isPractice ? "practice" : "scheduled",
         scopeTaskId: taskId,
@@ -3233,6 +3883,7 @@ function startStudy(taskId = null, mode = "scheduled") {
         retryCompleted: 0,
         total: studyCards.length,
         displays: {},
+        typed: null,
         current: null,
         revealed: false,
         pendingRating: null
@@ -3290,12 +3941,14 @@ function nextStudyCard() {
 
     session.revealed = false;
     session.pendingRating = null;
+    session.typed = null;
 
     if (next) {
         const displayKey = `${next.taskId}:${next.wordId}`;
         const displayCount = session.displays[displayKey] || 0;
 
-        // Меняем направление при каждом новом показе слова.
+        // Сначала слово показывается на русском (нужно вспомнить английский).
+        // Если ответ неверный, при повторе слово покажется на английском.
         session.current.direction = displayCount % 2 === 0
             ? "ru-en"
             : "en-ru";
@@ -3347,6 +4000,7 @@ function rateCurrentStudyWord(rating) {
 
         progress.reviewCount += 1;
         progress.lastReviewedAt = new Date(now).toISOString();
+        word.updatedAt = progress.lastReviewedAt;
 
         if (rating === "again") {
             progress.lapses += 1;
@@ -3543,6 +4197,12 @@ function renderStudy() {
 
     const isRetry = session.current.isRetry === true;
     const isReverse = session.current.direction === "ru-en";
+    const useTyping = isReverse && prefs.typing;
+
+    const speakButton = text => canSpeak()
+        ? `<button class="speak-btn" type="button" data-action="speak"
+                   data-text="${escapeHtml(text)}" aria-label="Озвучить">${uiIcon("volume", 18)}</button>`
+        : "";
 
     const counterText = isRetry
         ? `Повтор ${session.retryCompleted + 1}`
@@ -3552,6 +4212,92 @@ function renderStudy() {
         100,
         Math.round(session.firstPassCompleted / session.total * 100)
     );
+
+    const typed = session.typed;
+
+    let cardBody;
+
+    if (session.revealed) {
+        cardBody = `
+            <div class="study-answer-label">ПРАВИЛЬНЫЙ ОТВЕТ</div>
+            <div class="study-translation-row">
+                <div class="study-translation">
+                    ${escapeHtml(isReverse ? word.english : word.russian)}
+                </div>
+                ${isReverse ? speakButton(word.english) : ""}
+            </div>
+            ${typed ? `
+                <div class="typed-line ${typed.result === "close" ? "is-close" : "is-bad"}">
+                    Твой ответ: ${escapeHtml(typed.value)}
+                </div>` : ""}`;
+    } else if (useTyping) {
+        cardBody = `
+            <form id="answer-form" class="answer-form" autocomplete="off">
+                <input class="answer-input" name="answer" type="text"
+                       placeholder="Напиши по-английски"
+                       autocomplete="off" autocapitalize="off"
+                       autocorrect="off" spellcheck="false">
+            </form>`;
+    } else {
+        cardBody = `
+            <div class="study-hint">
+                Вспомни перевод самостоятельно
+            </div>`;
+    }
+
+    const typedOk = session.revealed && typed && typed.result === "correct";
+
+    let actions;
+
+    if (!session.revealed) {
+        actions = `
+            <div class="study-actions">
+                ${useTyping
+                    ? `<button class="primary-btn study-main-action"
+                               type="submit" form="answer-form">Проверить</button>`
+                    : `<button class="primary-btn study-main-action"
+                               data-action="study-reveal">Показать перевод</button>`}
+
+                <button class="secondary-btn study-unknown-action"
+                        data-action="study-dont-know">
+                    Не знаю
+                </button>
+            </div>`;
+    } else if (session.pendingRating) {
+        const feedback = typed && typed.result === "close"
+            ? "Почти верно — опечатка. Засчитаем как «Трудно»."
+            : typed && typed.result === "wrong"
+                ? "Неверно. Слово скоро повторится."
+                : "Правильный ответ показан. Слово скоро повторится.";
+
+        actions = `
+            <div class="study-actions">
+                <div class="study-feedback">${feedback}</div>
+                <button class="primary-btn study-main-action"
+                        data-action="study-continue">
+                    Понятно, продолжить
+                </button>
+            </div>`;
+    } else {
+        actions = `
+            <div class="study-rating-title">
+                ${typedOk ? "Верно! " : ""}Насколько хорошо ты вспомнил слово?
+            </div>
+
+            <div class="study-ratings">
+                <button class="study-rate rate-hard"
+                        data-action="study-rate"
+                        data-rating="hard">Трудно</button>
+
+                <button class="study-rate rate-good"
+                        data-action="study-rate"
+                        data-rating="good">Помню</button>
+
+                <button class="study-rate rate-easy"
+                        data-action="study-rate"
+                        data-rating="easy">Легко</button>
+            </div>`;
+    }
 
     return `
         <section class="study-page">
@@ -3573,7 +4319,14 @@ function renderStudy() {
                     ? "Режим повторения. Прогресс и расписание не изменяются."
                     : isRetry
                         ? "Первый проход завершён. Закрепляем сложные слова."
-                        : "Первое прохождение. Вспомни перевод до показа ответа."}
+                        : "Слова идут вперемешку: сначала на русском, ошибки вернутся на английском."}
+            </div>
+
+            <div class="study-prefs">
+                <button class="pref-chip ${prefs.typing ? "is-on" : ""}"
+                        data-action="toggle-pref" data-pref="typing">
+                    Писать ответ (RU → EN)
+                </button>
             </div>
 
             <div class="study-card ${session.revealed ? "is-revealed" : ""}">
@@ -3582,71 +4335,20 @@ function renderStudy() {
                     ${isReverse ? "ПЕРЕВЕДИ НА АНГЛИЙСКИЙ" : "ПЕРЕВЕДИ НА РУССКИЙ"}
                 </div>
 
-                <div class="study-word">
-                    ${escapeHtml(isReverse ? word.russian : word.english)}
+                <div class="study-word-row">
+                    <div class="study-word">
+                        ${escapeHtml(isReverse ? word.russian : word.english)}
+                    </div>
+                    ${!isReverse ? speakButton(word.english) : ""}
                 </div>
 
                 <div class="study-divider"></div>
 
-                ${
-                    session.revealed
-                        ? `
-                            <div class="study-answer-label">ПРАВИЛЬНЫЙ ОТВЕТ</div>
-                            <div class="study-translation">
-                                ${escapeHtml(isReverse ? word.english : word.russian)}
-                            </div>`
-                        : `
-                            <div class="study-hint">
-                                Вспомни перевод самостоятельно
-                            </div>`
-                }
+                ${cardBody}
 
             </div>
 
-            ${
-                !session.revealed
-                    ? `
-                        <div class="study-actions">
-                            <button class="primary-btn study-main-action"
-                                    data-action="study-reveal">
-                                Показать перевод
-                            </button>
-
-                            <button class="secondary-btn study-unknown-action"
-                                    data-action="study-dont-know">
-                                Не знаю
-                            </button>
-                        </div>`
-                    : session.pendingRating === "again"
-                        ? `
-                            <div class="study-actions">
-                                <div class="study-feedback">
-                                    Правильный ответ показан. Слово скоро повторится.
-                                </div>
-                                <button class="primary-btn study-main-action"
-                                        data-action="study-continue">
-                                    Понятно, продолжить
-                                </button>
-                            </div>`
-                        : `
-                            <div class="study-rating-title">
-                                Насколько хорошо ты вспомнил слово?
-                            </div>
-
-                            <div class="study-ratings">
-                                <button class="study-rate rate-hard"
-                                        data-action="study-rate"
-                                        data-rating="hard">Трудно</button>
-
-                                <button class="study-rate rate-good"
-                                        data-action="study-rate"
-                                        data-rating="good">Помню</button>
-
-                                <button class="study-rate rate-easy"
-                                        data-action="study-rate"
-                                        data-rating="easy">Легко</button>
-                            </div>`
-            }
+            ${actions}
 
             <div class="study-footnote">
                 ${session.current.isRetry
@@ -3678,6 +4380,13 @@ function render() {
             </main>
         </div>
         ${renderModal()}`;
+
+    updateTelegramBackButton();
+
+    if (currentView === "study") {
+        const answerInput = app.querySelector(".answer-input");
+        if (answerInput) answerInput.focus({ preventScroll: true });
+    }
 }
 
 let modal = null;
@@ -3759,6 +4468,35 @@ function renderModal() {
             </div>`;
     }
 
+    if (modal.type === "bulk") {
+        const task = modal.taskId ? getTask(modal.taskId) : null;
+
+        return `
+            <div class="modal-backdrop" data-action="backdrop-close">
+                <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                    <div class="modal-head">
+                        <h2 id="modal-title">${task ? "Добавить списком" : "Импорт слов"}</h2>
+                        <button class="close-btn" data-action="close-modal" type="button">${uiIcon("close", 16)}</button>
+                    </div>
+                    <form id="bulk-form" data-task-id="${task ? escapeHtml(task.id) : ""}">
+                        <div class="field">
+                            <label for="bulk-text">Слова — по одному на строку</label>
+                            <textarea id="bulk-text" name="text" style="min-height:190px"
+                                      placeholder="apple - яблоко&#10;environment - окружающая среда&#10;to run; бежать"></textarea>
+                            <div class="field-note">
+                                Английское слово, затем перевод через « - », «;», «=» или Tab.
+                                ${task ? "" : "Слова попадут в новое задание «Импорт». Сюда же можно вставить JSON-экспорт из старой версии."}
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="secondary-btn" type="button" data-action="close-modal">Отмена</button>
+                            <button class="primary-btn" type="submit">Добавить</button>
+                        </div>
+                    </form>
+                </section>
+            </div>`;
+    }
+
     return "";
 }
 
@@ -3767,7 +4505,7 @@ function openModal(type, data = {}) {
     render();
 
     requestAnimationFrame(() => {
-        const firstInput = app.querySelector(".modal input");
+        const firstInput = app.querySelector(".modal input, .modal textarea");
         if (firstInput) firstInput.focus();
     });
 }
@@ -3777,16 +4515,17 @@ function closeModal() {
     render();
 }
 
-function deleteTask(taskId) {
+async function deleteTask(taskId) {
     const task = getTask(taskId);
     if (!task) return;
 
-    const accepted = confirm(
+    const accepted = await confirmAction(
         `Удалить задание "${task.name}" и все ${task.words.length} слов внутри него?`
     );
 
     if (!accepted) return;
 
+    state.deleted[taskId] = new Date().toISOString();
     state.tasks = state.tasks.filter(item => item.id !== taskId);
     saveState();
 
@@ -3808,15 +4547,16 @@ function deleteTask(taskId) {
     render();
     showToast("Задание и его слова удалены");
 }
-function deleteWord(taskId, wordId) {
+async function deleteWord(taskId, wordId) {
     const task = getTask(taskId);
     if (!task) return;
 
     const word = task.words.find(item => item.id === wordId);
     if (!word) return;
 
-    if (!confirm(`Удалить слово "${word.english}"?`)) return;
+    if (!(await confirmAction(`Удалить слово "${word.english}"?`))) return;
 
+    state.deleted[wordId] = new Date().toISOString();
     task.words = task.words.filter(item => item.id !== wordId);
     saveState();
     render();
@@ -3873,7 +4613,9 @@ app.addEventListener("click", event => {
     }
 
     if (action === "study-continue") {
-        rateCurrentStudyWord("again");
+        rateCurrentStudyWord(
+            (studySession && studySession.pendingRating) || "again"
+        );
         return;
     }
 
@@ -3911,6 +4653,26 @@ if (action === "edit-task") {
         return;
     }
 
+    if (action === "toggle-pref") {
+        togglePref(button.dataset.pref);
+        return;
+    }
+
+    if (action === "speak") {
+        speakText(button.dataset.text);
+        return;
+    }
+
+    if (action === "bulk-words") {
+        openModal("bulk", { taskId: taskId || null });
+        return;
+    }
+
+    if (action === "export-task") {
+        exportTask(taskId);
+        return;
+    }
+
     if (action === "close-modal") {
         closeModal();
         return;
@@ -3923,6 +4685,19 @@ if (action === "edit-task") {
 
 app.addEventListener("submit", event => {
     const form = event.target;
+
+    if (form.id === "answer-form") {
+        event.preventDefault();
+        submitTypedAnswer(new FormData(form).get("answer"));
+        return;
+    }
+
+    if (form.id === "bulk-form") {
+        event.preventDefault();
+        submitBulkWords(form);
+        return;
+    }
+
     if (form.id !== "task-form" && form.id !== "word-form") return;
 
     event.preventDefault();
@@ -3945,13 +4720,17 @@ app.addEventListener("submit", event => {
 
             task.name = name;
             task.description = description;
+            task.updatedAt = new Date().toISOString();
             showToast("Задание обновлено");
         } else {
+            const nowIso = new Date().toISOString();
+
             state.tasks.push({
                 id: makeId(),
                 name,
                 description,
-                createdAt: new Date().toISOString(),
+                createdAt: nowIso,
+                updatedAt: nowIso,
                 words: []
             });
             showToast("Задание создано");
@@ -3995,11 +4774,14 @@ app.addEventListener("submit", event => {
             word.updatedAt = new Date().toISOString();
             showToast("Слово обновлено");
         } else {
+            const nowIso = new Date().toISOString();
+
             task.words.push({
                 id: makeId(),
                 english,
                 russian,
-                createdAt: new Date().toISOString(),
+                createdAt: nowIso,
+                updatedAt: nowIso,
                 mastered: false
             });
             showToast("Слово добавлено");
@@ -4054,6 +4836,20 @@ window.addEventListener("storage", event => {
 });
 
 render();
+
+if (SYNC.enabled) {
+    syncNow();
+
+    setInterval(() => {
+        if (!document.hidden) syncNow();
+    }, 20000);
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) syncNow();
+    });
+
+    window.addEventListener("online", () => syncNow());
+}
 </script>
 <script>
 /* ENGLISHRUSH PWA REGISTRATION */

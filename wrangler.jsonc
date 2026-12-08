@@ -1,0 +1,17 @@
+﻿{
+    "name": "englishrush",
+    "main": "worker/index.js",
+    "compatibility_date": "2026-12-01",
+    "assets": {
+        "directory": "./public",
+        "binding": "ASSETS",
+        "run_worker_first": ["/api/*"]
+    },
+    "kv_namespaces": [
+        {
+            "binding": "DB",
+            "id": "aeafd30ee1ce459d8b3ce6d5423fe539"
+        }
+    ]
+}
+
