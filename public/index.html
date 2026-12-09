@@ -2798,6 +2798,55 @@ body::before, body::after, .app::before, .hero::before, .hero::after, .study-car
 .mobile-nav .nav-btn.active { background: rgba(229,25,43,.16); color: #fff; box-shadow: none; }
 .mobile-nav .nav-btn.active .nav-icon { color: #ff5a67; }
 .local-badge { background: transparent; border: 1px solid var(--line); }
+
+/* ===== v7: спокойная палитра + предложения ===== */
+:root { --bg: #0b0b0d; --panel: #131316; --panel2: #1a1a1e; --panel3: #222227; --line: #26262b; --brand: #d9363e; --brand2: #e5484f; --orange: #e5484f; --orange2: #ff8a90; }
+html, body { background: #0b0b0d; }
+.topbar-label, .footer-note, .nav-label { display: none; }
+.hero { padding: 22px; }
+.hero h2 span { color: #fff; }
+.primary-btn { background: var(--brand); border-color: var(--brand); }
+.primary-btn:hover { background: var(--brand2); }
+.primary-btn .btn-ic, .secondary-btn .btn-ic, .back-btn .btn-ic, .study-rate .btn-ic, .danger-btn .btn-ic { background: none !important; width: 20px; height: 20px; }
+.secondary-btn .btn-ic, .back-btn .btn-ic { color: #b9b9c2; }
+.task-symbol, .stat-icon { background: var(--panel3); color: #c8c8d0; }
+.pref-chip.is-on { background: var(--panel3); border-color: #55555c; color: #fff; }
+.study-kicker, .study-answer-label { color: var(--muted); }
+.study-divider { background: var(--line); }
+.rate-hard, .rate-good, .rate-easy { background: var(--panel2); }
+.rate-hard { border-color: #5a2a2e; color: #ff9aa0; }
+.rate-good { border-color: #3a3a40; color: #fff; }
+.rate-easy { border-color: #1f4a39; color: #8ff0c6; }
+.mobile-nav .nav-btn.active { background: var(--panel3); color: #fff; }
+.mobile-nav .nav-btn.active .nav-icon { color: var(--brand2); }
+.speak-btn, .fs-btn { color: #c8c8d0; }
+.learning-progress-track span, .study-progress-fill { background: var(--brand); }
+
+.sent-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.sent-head h2 { margin: 0; font-size: 22px; }
+.sent-head p, .sent-meta { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 520px; }
+.sent-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.sent-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.sent-num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--panel3); color: var(--muted); }
+.sent-row.is-done .sent-num { background: rgba(61,220,151,.15); color: #3ddc97; }
+.sent-row.is-now { border-color: var(--brand); }
+.sent-row.is-locked { opacity: .55; }
+.sent-en { font-weight: 700; line-height: 1.4; }
+.sent-ru { color: var(--muted); font-size: 14px; margin-top: 3px; }
+.sent-steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.sent-step { font-size: 12px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.sent-step.is-now { color: #fff; border-color: var(--brand); }
+.sent-step.is-done { color: #3ddc97; border-color: rgba(61,220,151,.4); }
+.sent-text { font-size: clamp(20px, 5vw, 30px); font-weight: 700; line-height: 1.35; text-align: center; overflow-wrap: anywhere; }
+.sent-sub { color: var(--muted); text-align: center; margin-top: 12px; }
+.study-card .speak-btn { margin-top: 12px; }
+.chip-zone { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; min-height: 54px; margin-top: 16px; padding: 10px; border: 1px dashed var(--line); border-radius: 14px; }
+.chip-zone.no-border { border: 0; margin-top: 4px; }
+.chip { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: #fff; font-size: 16px; font-weight: 600; }
+.chip.is-built { border-color: var(--brand); }
+.sent-feedback { width: 100%; padding: 12px 14px; margin-top: 16px; border-radius: 12px; text-align: center; font-size: 15px; }
+.sent-feedback.is-ok { background: rgba(61,220,151,.12); color: #8ff0c6; }
+.sent-feedback.is-bad { background: rgba(217,54,62,.12); color: #ff9aa0; }
 </style>
 <!-- ENGLISHRUSH PWA HEAD -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -2930,7 +2979,9 @@ const UI_ICONS = {
     trash: iconTone("M6.5 7.5h11l-.8 11a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.8z") + '<path d="M4.5 7.5h15M9.5 7.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/>',
     back: '<path d="M10 6 4 12l6 6M4.5 12H20"/>',
     next: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
-    repeat: '<path d="M4 11a7.5 7.5 0 0 1 13-4.5L19.5 9M20 13a7.5 7.5 0 0 1-13 4.5L4.5 15"/><path d="M19.5 4.5V9H15M4.5 19.5V15H9"/>'
+    repeat: '<path d="M4 11a7.5 7.5 0 0 1 13-4.5L19.5 9M20 13a7.5 7.5 0 0 1-13 4.5L4.5 15"/><path d="M19.5 4.5V9H15M4.5 19.5V15H9"/>',
+    lock: iconTone("M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z") + '<path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    quote: iconTone("M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z") + '<path d="M8 10h8M8 13h5"/>'
 };
 
 function uiIcon(name, size = 22) {
@@ -3136,7 +3187,9 @@ function decorateButtons() {
         "export-task": "copy", "start-study-task": "play", "start-study-all": "play",
         "repeat-study-task": "repeat", "study-reveal": "eye", "study-dont-know": "unsure",
         "study-continue": "next", "exit-study": "back", "delete-task": "trash",
-        "delete-word": "trash", "edit-task": "edit", "edit-word": "edit", "open-task": "next"
+        "delete-word": "trash", "edit-task": "edit", "edit-word": "edit", "open-task": "next",
+        "new-course": "plus", "sentence-study": "play", "open-course": "next", "s-next": "next",
+        "s-check": "check", "s-clear": "repeat", "s-exit": "back", "s-skip": "unsure"
     };
     const byRating = { hard: "flame", good: "check", easy: "bolt" };
 
@@ -3192,7 +3245,7 @@ function isUserBusy() {
 
     return Boolean(
         modal ||
-        currentView === "study" ||
+        currentView === "study" || currentView === "sstudy" ||
         (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"))
     );
 }
@@ -3293,6 +3346,8 @@ function updateTelegramBackButton() {
 function handleTelegramBack() {
     if (modal) { closeModal(); return; }
     if (currentView === "study") { exitStudy(); return; }
+    if (currentView === "sstudy") { endSentenceSession(); return; }
+    if (currentView === "course") { setView("sentences"); return; }
     if (currentView === "detail") { setView("tasks"); return; }
     if (currentView !== "home") setView("home");
 }
@@ -3444,8 +3499,8 @@ function parseBulkWords(text) {
         if (!english || !russian) { skipped++; continue; }
 
         words.push({
-            english: english.slice(0, 100),
-            russian: russian.slice(0, 180)
+            english: english.slice(0, 300),
+            russian: russian.slice(0, 400)
         });
     }
 
@@ -3605,7 +3660,7 @@ function getTask(taskId) {
 }
 
 function getAllWords() {
-    return state.tasks.flatMap(task =>
+    return wordTasks().flatMap(task =>
         task.words.map(word => ({
             ...word,
             taskId: task.id,
@@ -3644,7 +3699,7 @@ function getStats() {
     }).length;
 
     return {
-        tasks: state.tasks.length,
+        tasks: wordTasks().length,
         words: words.length,
         learned,
         reviews,
@@ -3686,7 +3741,9 @@ function setView(view) {
 function navButton(view, icon, label) {
     const active = view === "tasks"
         ? ["tasks", "detail", "words"].includes(currentView)
-        : currentView === view;
+        : view === "sentences"
+            ? ["sentences", "course", "sstudy"].includes(currentView)
+            : currentView === view;
 
     return `
         <button class="nav-btn ${active ? "active" : ""}"
@@ -3705,7 +3762,8 @@ function renderNavigation() {
             <div class="nav-label">ОБУЧЕНИЕ</div>
             <nav class="nav">
                 ${navButton("home", uiIcon("home"), "Главная")}
-                ${navButton("tasks", uiIcon("tasks"), "Задания")}
+                ${navButton("tasks", uiIcon("tasks"), "Слова")}
+                ${navButton("sentences", uiIcon("quote"), "Предложения")}
             </nav>
             <div class="sidebar-bottom">
                 <strong>Твой личный словарь</strong>
@@ -3715,7 +3773,8 @@ function renderNavigation() {
 
         <nav class="mobile-nav">
             ${navButton("home", uiIcon("home"), "Главная")}
-            ${navButton("tasks", uiIcon("tasks"), "Задания")}
+            ${navButton("tasks", uiIcon("tasks"), "Слова")}
+                ${navButton("sentences", uiIcon("quote"), "Предложения")}
         </nav>`;
 }
 function renderHeader() {
@@ -3723,7 +3782,10 @@ function renderHeader() {
         home: ["ТВОЁ ПРОСТРАНСТВО", "Главная"],
         tasks: ["ТВОЯ КОЛЛЕКЦИЯ", "Мои задания"],
         words: ["ТВОЙ СЛОВАРЬ", "Все слова"],
-        detail: ["УЧЕБНЫЙ НАБОР", getTask(currentTaskId)?.name || "Задание"], study: ["ОБУЧЕНИЕ", "Повторение"]
+        detail: ["УЧЕБНЫЙ НАБОР", getTask(currentTaskId)?.name || "Задание"], study: ["ОБУЧЕНИЕ", "Повторение"],
+        sentences: ["", "Предложения"],
+        course: ["", getTask(currentTaskId)?.name || "Курс"],
+        sstudy: ["", "Учим предложения"]
     };
 
     const heading = headings[currentView] || headings.home;
@@ -3783,7 +3845,7 @@ function renderEmptyTasks() {
 
 function renderHome() {
     const stats = getStats();
-    const recent = [...state.tasks].slice(-3).reverse();
+    const recent = [...wordTasks()].slice(-3).reverse();
 
     return `
         <section class="view">
@@ -3893,7 +3955,7 @@ function renderHome() {
 }
 
 function renderTasks() {
-    const tasks = [...state.tasks].reverse();
+    const tasks = [...wordTasks()].reverse();
 
     return `
         <section class="view">
@@ -4103,7 +4165,7 @@ function ensureWordLearning(word) {
 function getStudyEntries(taskId = null) {
     const selectedTasks = taskId
         ? [getTask(taskId)].filter(Boolean)
-        : state.tasks;
+        : wordTasks();
 
     return selectedTasks.flatMap(task =>
         task.words
@@ -4677,6 +4739,355 @@ function renderStudy() {
         </section>`;
 }
 
+// ===== Предложения: обучение по ступеням =====
+// Следующее предложение открывается только когда выучено предыдущее.
+// Ступени: 1) знакомство, 2) сборка из слов, 3) письмо. Ошибка возвращает на шаг назад.
+// Выученные предложения возвращаются на повторение через 1, 3, 7, 14, 30, 60 дней.
+const SENT_STEPS = ["Знакомство", "Сборка", "Письмо"];
+const REVIEW_DAYS = [1, 3, 7, 14, 30, 60];
+const DAY_MS = 86400000;
+const NEW_PER_SESSION = 5;
+let sentenceSession = null;
+
+function wordTasks() { return state.tasks.filter(task => task.kind !== "sentences"); }
+function sentenceTasks() { return state.tasks.filter(task => task.kind === "sentences"); }
+
+function sl(item) {
+    if (!item.sl) item.sl = { learned: false, level: 0, due: 0, lapses: 0 };
+    return item.sl;
+}
+function touchItem(item) { item.updatedAt = new Date().toISOString(); }
+function nextUnlearned(task) { return task.words.find(item => !sl(item).learned) || null; }
+function dueCount(task) { return task.words.filter(item => sl(item).learned && sl(item).due <= Date.now()).length; }
+function sentenceProgress(task) {
+    return { learned: task.words.filter(item => sl(item).learned).length, total: task.words.length };
+}
+function sentNorm(text) { return normalizeAnswer(text); }
+function sentTokens(text) { return String(text).trim().split(/\s+/).filter(Boolean); }
+
+function checkSentence(input, target) {
+    const a = sentNorm(input), b = sentNorm(target);
+    if (!a) return "empty";
+    if (a === b) return "correct";
+    return editDistance(a, b) <= (b.length > 20 ? 2 : 1) ? "close" : "wrong";
+}
+
+function currentSentenceItem() {
+    const session = sentenceSession;
+    if (!session) return null;
+    const entry = session.queue[session.pos];
+    const task = getTask(session.taskId);
+    const item = entry && task ? task.words.find(word => word.id === entry.id) : null;
+    return item ? { entry, item } : null;
+}
+
+function buildBank() {
+    const cur = currentSentenceItem();
+    if (!cur) return;
+    sentenceSession.built = [];
+    sentenceSession.bank = shuffleInPlace(sentTokens(cur.item.english).map(text => ({ text })));
+}
+
+function prepareSentenceCard() {
+    const session = sentenceSession;
+    const cur = currentSentenceItem();
+    session.result = null;
+    session.built = [];
+    session.bank = [];
+    session.stage = cur && cur.entry.mode === "review" ? 2 : 0;
+}
+
+function startSentenceSession(taskId) {
+    const task = getTask(taskId);
+    if (!task) return;
+    const queue = task.words
+        .filter(item => sl(item).learned && sl(item).due <= Date.now())
+        .slice(0, 4)
+        .map(item => ({ id: item.id, mode: "review" }));
+    const next = nextUnlearned(task);
+    if (next) queue.push({ id: next.id, mode: "learn" });
+    sentenceSession = { taskId, queue, pos: 0, stage: 0, built: [], bank: [], result: null, learnedNow: 0 };
+    prepareSentenceCard();
+    currentView = "sstudy";
+    currentTaskId = taskId;
+    render();
+}
+
+function endSentenceSession() {
+    sentenceSession = null;
+    currentView = "course";
+    render();
+}
+
+function advanceSentence() {
+    const session = sentenceSession;
+    const task = getTask(session.taskId);
+    session.pos += 1;
+    if (session.pos >= session.queue.length && task && session.learnedNow < NEW_PER_SESSION) {
+        const next = nextUnlearned(task);
+        if (next) session.queue.push({ id: next.id, mode: "learn" });
+    }
+    prepareSentenceCard();
+}
+
+function checkAssembled(cur) {
+    const session = sentenceSession;
+    const built = session.built.map(token => token.text).join(" ");
+    if (session.built.length && sentNorm(built) === sentNorm(cur.item.english)) {
+        session.stage = 2;
+        session.result = null;
+        showToast("Верно! Теперь напиши сам");
+    } else {
+        sl(cur.item).lapses += 1;
+        touchItem(cur.item);
+        saveState();
+        session.result = { ok: false };
+    }
+}
+
+function submitSentenceAnswer(value) {
+    const session = sentenceSession;
+    const cur = currentSentenceItem();
+    if (!session || !cur || session.stage !== 2 || session.result) return;
+    const verdict = checkSentence(value, cur.item.english);
+    if (verdict === "empty") { showToast("Напиши предложение или нажми «Не знаю»"); return; }
+    session.result = { ok: verdict !== "wrong", close: verdict === "close" };
+    render();
+}
+
+function nextSentenceStep(cur) {
+    const session = sentenceSession;
+    const st = sl(cur.item);
+
+    if (session.stage === 0) { session.stage = 1; buildBank(); return; }
+    if (session.stage === 1 && session.result) { session.stage = 0; session.result = null; return; }
+    if (session.stage !== 2 || !session.result) return;
+
+    if (cur.entry.mode === "learn") {
+        if (session.result.ok) {
+            st.learned = true;
+            st.level = 0;
+            st.due = Date.now() + REVIEW_DAYS[0] * DAY_MS;
+            session.learnedNow += 1;
+            touchItem(cur.item);
+            saveState();
+            advanceSentence();
+        } else {
+            st.lapses += 1;
+            touchItem(cur.item);
+            saveState();
+            session.stage = 0;
+            session.result = null;
+        }
+        return;
+    }
+
+    if (session.result.ok) {
+        st.level = Math.min(st.level + 1, REVIEW_DAYS.length - 1);
+        st.due = Date.now() + REVIEW_DAYS[st.level] * DAY_MS;
+    } else {
+        st.level = 0;
+        st.due = Date.now() + 10 * 60000;
+        st.lapses += 1;
+    }
+    touchItem(cur.item);
+    saveState();
+    advanceSentence();
+}
+
+function handleSentenceAction(action, button) {
+    const data = button.dataset;
+    if (action === "new-course") { openModal("course"); return; }
+    if (action === "open-course") { currentView = "course"; currentTaskId = data.id; render(); return; }
+    if (action === "sentence-study") { startSentenceSession(data.id); return; }
+    if (action === "s-exit") { endSentenceSession(); return; }
+
+    const session = sentenceSession;
+    const cur = currentSentenceItem();
+    if (!session || !cur) return;
+
+    if (action === "s-pick" && !session.result) session.built.push(session.bank.splice(Number(data.index), 1)[0]);
+    else if (action === "s-unpick" && !session.result) session.bank.push(session.built.splice(Number(data.index), 1)[0]);
+    else if (action === "s-clear" && !session.result) buildBank();
+    else if (action === "s-check" && !session.result) checkAssembled(cur);
+    else if (action === "s-next") nextSentenceStep(cur);
+    else if (action === "s-skip" && session.stage === 2 && !session.result) session.result = { ok: false };
+    render();
+}
+
+function submitCourse(form) {
+    const data = new FormData(form);
+    const name = String(data.get("name") || "").trim();
+    const pairs = String(data.get("text") || "").split(/\r?\n/)
+        .map(line => line.trim().replace(/^\d+[.)]\s+/, ""))
+        .map(line => {
+            const match = line.match(/\s+[-–—]\s+|\t+|\s=\s/);
+            return match ? [line.slice(0, match.index).trim(), line.slice(match.index + match[0].length).trim()] : null;
+        })
+        .filter(pair => pair && pair[0] && pair[1]);
+
+    if (!name) { showToast("Введи название курса"); return; }
+    if (!pairs.length) { showToast("Не нашёл ни одной пары «предложение - перевод»"); return; }
+
+    const base = Date.now();
+    const stamp = offset => new Date(base + offset).toISOString();
+    const course = {
+        id: makeId(), kind: "sentences", name, description: "Предложения",
+        createdAt: stamp(0), updatedAt: stamp(0),
+        words: pairs.map(([english, russian], index) => ({
+            id: makeId(), english: english.slice(0, 300), russian: russian.slice(0, 400),
+            createdAt: stamp(index + 1), updatedAt: stamp(index + 1), mastered: false
+        }))
+    };
+
+    state.tasks.push(course);
+    saveState();
+    modal = null;
+    currentView = "course";
+    currentTaskId = course.id;
+    render();
+    showToast(`Курс создан: ${pairs.length} предложений`);
+}
+
+function renderSentences() {
+    const courses = [...sentenceTasks()].reverse();
+
+    const card = task => {
+        const p = sentenceProgress(task);
+        const due = dueCount(task);
+        const percent = p.total ? Math.round(p.learned / p.total * 100) : 0;
+        return `
+            <div class="task-card">
+                <h3>${escapeHtml(task.name)}</h3>
+                <p class="sent-meta">Выучено ${p.learned} из ${p.total}${due ? ` · к повторению: ${due}` : ""}</p>
+                <div class="learning-progress-track"><span style="width:${percent}%"></span></div>
+                <div class="sent-actions">
+                    <button class="primary-btn" data-action="sentence-study" data-id="${escapeHtml(task.id)}">${p.learned ? "Продолжить" : "Начать"}</button>
+                    <button class="secondary-btn" data-action="open-course" data-id="${escapeHtml(task.id)}">Открыть</button>
+                </div>
+            </div>`;
+    };
+
+    return `
+        <section class="view">
+            <div class="sent-head">
+                <div>
+                    <h2>Курсы предложений</h2>
+                    <p>Учи по порядку: следующее предложение откроется, когда ты выучишь предыдущее.</p>
+                </div>
+                <button class="primary-btn" data-action="new-course">Новый курс</button>
+            </div>
+            ${courses.length
+                ? `<div class="task-grid">${courses.map(card).join("")}</div>`
+                : `<div class="notice"><h3>Пока нет курсов</h3><p>Создай курс и вставь список предложений с переводом. Они будут открываться по одному.</p></div>`}
+        </section>`;
+}
+
+function renderCourse() {
+    const task = getTask(currentTaskId);
+    if (!task || task.kind !== "sentences") return renderSentences();
+
+    const p = sentenceProgress(task);
+    const next = nextUnlearned(task);
+    const due = dueCount(task);
+
+    const rows = task.words.map((item, index) => {
+        const status = sl(item).learned ? "is-done" : item === next ? "is-now" : "is-locked";
+        const body = status === "is-locked"
+            ? `<div class="sent-en">Закрыто</div><div class="sent-ru">Откроется после предыдущего</div>`
+            : `<div class="sent-en">${escapeHtml(item.english)}</div><div class="sent-ru">${escapeHtml(item.russian)}</div>`;
+        return `<div class="sent-row ${status}"><div class="sent-num">${status === "is-done" ? uiIcon("check", 15) : status === "is-locked" ? uiIcon("lock", 15) : index + 1}</div><div>${body}</div></div>`;
+    }).join("");
+
+    return `
+        <section class="view">
+            <button class="back-btn" data-action="navigate" data-view="sentences">Назад к курсам</button>
+            <p class="sent-meta" style="margin:14px 0 0">Выучено ${p.learned} из ${p.total}${due ? ` · к повторению: ${due}` : ""}</p>
+            <div class="sent-actions">
+                <button class="primary-btn" data-action="sentence-study" data-id="${escapeHtml(task.id)}">${p.learned ? "Продолжить" : "Начать"}</button>
+                <button class="secondary-btn" data-action="bulk-words" data-task-id="${escapeHtml(task.id)}">Добавить списком</button>
+                <button class="danger-btn" data-action="delete-task" data-id="${escapeHtml(task.id)}">Удалить курс</button>
+            </div>
+            ${rows}
+        </section>`;
+}
+
+function renderSentenceDone() {
+    const session = sentenceSession;
+    return `
+        <section class="study-page">
+            <div class="study-card">
+                <div class="study-kicker">ГОТОВО</div>
+                <div class="sent-text">${session && session.learnedNow ? `Выучено предложений: ${session.learnedNow}` : "На сегодня всё"}</div>
+                <div class="sent-sub">Новые предложения открываются по очереди, а выученные вернутся на повторение.</div>
+            </div>
+            <div class="study-actions"><button class="primary-btn" data-action="s-exit">К курсу</button></div>
+        </section>`;
+}
+
+function renderSentenceStudy() {
+    const session = sentenceSession;
+    const cur = currentSentenceItem();
+    const task = getTask(session ? session.taskId : currentTaskId);
+    if (!session || !cur || !task) return renderSentenceDone();
+
+    const { item, entry } = cur;
+    const p = sentenceProgress(task);
+    const result = session.result;
+    const isReview = entry.mode === "review";
+    const en = escapeHtml(item.english);
+    const ru = `<div class="sent-text">${escapeHtml(item.russian)}</div>`;
+    const percent = p.total ? Math.round(p.learned / p.total * 100) : 0;
+
+    const steps = isReview
+        ? `<div class="sent-steps"><span class="sent-step is-now">Повторение</span></div>`
+        : `<div class="sent-steps">${SENT_STEPS.map((name, i) =>
+            `<span class="sent-step ${i === session.stage ? "is-now" : i < session.stage ? "is-done" : ""}">${i + 1}. ${name}</span>`).join("")}</div>`;
+
+    const speak = canSpeak()
+        ? `<button class="speak-btn" type="button" data-action="speak" data-text="${en}" aria-label="Озвучить">${uiIcon("volume", 18)}</button>` : "";
+
+    let body, actions;
+
+    if (session.stage === 0) {
+        body = `<div class="study-kicker">ЗАПОМНИ ПРЕДЛОЖЕНИЕ</div><div class="sent-text">${en}</div>${speak}<div class="sent-sub">${escapeHtml(item.russian)}</div>`;
+        actions = `<button class="primary-btn" data-action="s-next">Понятно, дальше</button>`;
+    } else if (session.stage === 1) {
+        const chips = (list, action, extra) => list.map((token, i) =>
+            `<button class="chip ${extra}" type="button" data-action="${action}" data-index="${i}">${escapeHtml(token.text)}</button>`).join("");
+        body = `<div class="study-kicker">СОБЕРИ ПО-АНГЛИЙСКИ</div>${ru}
+            <div class="chip-zone">${chips(session.built, "s-unpick", "is-built")}</div>
+            <div class="chip-zone no-border">${chips(session.bank, "s-pick", "")}</div>
+            ${result ? `<div class="sent-feedback is-bad">Неверно. Правильно: ${en}</div>` : ""}`;
+        actions = result
+            ? `<button class="primary-btn" data-action="s-next">Прочитать ещё раз</button>`
+            : `<button class="primary-btn" data-action="s-check">Проверить</button><button class="secondary-btn" data-action="s-clear">Сбросить</button>`;
+    } else {
+        const feedback = result
+            ? (result.ok
+                ? `<div class="sent-feedback is-ok">${result.close ? `Почти верно, опечатка. Правильно: ${en}` : "Верно!"}</div>`
+                : `<div class="sent-feedback is-bad">Неверно. Правильно: ${en}</div>`)
+            : `<form id="sentence-form" class="answer-form" autocomplete="off"><input class="answer-input" name="answer" type="text" placeholder="Напиши по-английски" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></form>`;
+        body = `<div class="study-kicker">${isReview ? "ПОВТОРЕНИЕ" : "НАПИШИ ПО-АНГЛИЙСКИ"}</div>${ru}${feedback}`;
+        actions = result
+            ? `<button class="primary-btn" data-action="s-next">${!result.ok && !isReview ? "Повторить предложение" : "Дальше"}</button>`
+            : `<button class="primary-btn" type="submit" form="sentence-form">Проверить</button><button class="secondary-btn" data-action="s-skip">Не знаю</button>`;
+    }
+
+    return `
+        <section class="study-page">
+            <div class="study-toolbar">
+                <button class="back-btn" data-action="s-exit">Назад</button>
+                <span class="study-scope">${escapeHtml(task.name)}</span>
+                <span class="study-counter">${p.learned}/${p.total}</span>
+            </div>
+            <div class="study-progress"><div class="study-progress-fill" style="width:${percent}%"></div></div>
+            ${steps}
+            <div class="study-card">${body}</div>
+            <div class="study-actions">${actions}</div>
+        </section>`;
+}
+
 function render() {
     let content = "";
 
@@ -4685,6 +5096,9 @@ function render() {
     if (currentView === "detail") content = renderTaskDetail();
     if (currentView === "words") content = renderAllWords();
     if (currentView === "study") content = renderStudy();
+    if (currentView === "sentences") content = renderSentences();
+    if (currentView === "course") content = renderCourse();
+    if (currentView === "sstudy") content = renderSentenceStudy();
 
     app.innerHTML = `
         <div class="app">
@@ -4700,7 +5114,7 @@ function render() {
     updateTelegramBackButton();
     decorateButtons();
 
-    if (currentView === "study") {
+    if (currentView === "study" || currentView === "sstudy") {
         const answerInput = app.querySelector(".answer-input");
         if (answerInput) answerInput.focus({ preventScroll: true });
     }
@@ -4814,6 +5228,34 @@ function renderModal() {
             </div>`;
     }
 
+    if (modal.type === "course") {
+        return `
+            <div class="modal-backdrop" data-action="backdrop-close">
+                <section class="modal" role="dialog" aria-modal="true">
+                    <div class="modal-head">
+                        <h2>Новый курс предложений</h2>
+                        <button class="close-btn" data-action="close-modal" type="button">${uiIcon("close", 16)}</button>
+                    </div>
+                    <form id="course-form">
+                        <div class="field">
+                            <label for="course-name">Название</label>
+                            <input id="course-name" name="name" maxlength="60" placeholder="Например: Фразы для путешествий">
+                        </div>
+                        <div class="field">
+                            <label for="course-text">Предложения по порядку, по одному на строку</label>
+                            <textarea id="course-text" name="text" style="min-height:190px"
+                                      placeholder="I would like a coffee. - Я бы хотел кофе.&#10;Where is the station? - Где вокзал?"></textarea>
+                            <div class="field-note">Английское предложение, затем перевод через « - » или Tab. Порядок строк = порядок изучения.</div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="secondary-btn" type="button" data-action="close-modal">Отмена</button>
+                            <button class="primary-btn" type="submit">Создать курс</button>
+                        </div>
+                    </form>
+                </section>
+            </div>`;
+    }
+
     return "";
 }
 
@@ -4847,7 +5289,7 @@ async function deleteTask(taskId) {
     saveState();
 
     if (currentTaskId === taskId) {
-        currentView = "tasks";
+        currentView = currentView === "course" ? "sentences" : "tasks";
         currentTaskId = null;
     }
 
@@ -4970,6 +5412,11 @@ if (action === "edit-task") {
         return;
     }
 
+    if (action === "new-course" || action === "open-course" || action === "sentence-study" || action.startsWith("s-")) {
+        handleSentenceAction(action, button);
+        return;
+    }
+
     if (action === "toggle-fullscreen") {
         toggleFullscreen();
         return;
@@ -5011,6 +5458,18 @@ app.addEventListener("submit", event => {
     if (form.id === "answer-form") {
         event.preventDefault();
         submitTypedAnswer(new FormData(form).get("answer"));
+        return;
+    }
+
+    if (form.id === "course-form") {
+        event.preventDefault();
+        submitCourse(form);
+        return;
+    }
+
+    if (form.id === "sentence-form") {
+        event.preventDefault();
+        submitSentenceAnswer(new FormData(form).get("answer"));
         return;
     }
 
