@@ -2742,6 +2742,62 @@ body::after { background: radial-gradient(circle, rgba(140,0,16,.34), transparen
 .modal { border-top: 3px solid #ff2d3d; background: linear-gradient(165deg, #141417, #070708); }
 .task-symbol { border-radius: 14px; }
 @media (max-width: 480px) { .hero { border-radius: 20px; } }
+
+/* ===== v6: чистый интерфейс, единые кнопки ===== */
+:root { --bg: #08080a; --panel: #101013; --panel2: #16161a; --panel3: #1e1e23; --radius: 16px;
+    --brand: #e5192b; --brand2: #ff3d4d; --line: #2a2a31; --glow: none; }
+html, body { background: #08080a; }
+body::before, body::after, .app::before, .hero::before, .hero::after, .study-card::before, .study-card::after, .hero-decoration { display: none !important; }
+.study-card, .study-card.is-revealed { background-image: none; }
+.stat-card, .task-card, .word-card, .learning-overview, .notice, .hero, .study-card, .modal {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: none; animation: none;
+}
+.hero { padding-block: 26px; }
+.topbar h1, .hero h2, .study-word { font-style: normal; text-transform: none; letter-spacing: -.02em; font-weight: 800; }
+.topbar h1::after { display: none; }
+.hero h2 span { background: none; color: var(--brand2); -webkit-text-fill-color: currentColor; }
+.task-card:hover, .stat-card:hover { transform: none; border-color: #4a2227; box-shadow: none; }
+.task-symbol { background: rgba(229,25,43,.14); color: var(--brand2); box-shadow: none; border-radius: 12px; }
+.learning-progress-track span, .study-progress-fill { background: var(--brand); box-shadow: none; }
+
+/* кнопки */
+.primary-btn, .secondary-btn, .back-btn, .danger-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px;
+    border-radius: 14px; font-size: 15px; font-weight: 700; text-transform: none; letter-spacing: 0; box-shadow: none; backdrop-filter: none;
+}
+.primary-btn { background: var(--brand); color: #fff; border: 1px solid #ff4b59; }
+.primary-btn:hover { background: var(--brand2); transform: none; box-shadow: none; }
+.secondary-btn, .back-btn, .danger-btn { background: var(--panel2); color: #fff; border: 1px solid var(--line); }
+.secondary-btn:hover, .back-btn:hover { background: var(--panel3); border-color: #4a4a52; }
+.back-btn { min-height: 40px; padding: 0 14px 0 10px; }
+[data-action^="delete"] { color: #ff8a94; border-color: rgba(255,70,90,.4); background: rgba(255,70,90,.07); }
+.btn-ic { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 9px; }
+.primary-btn .btn-ic { background: rgba(255,255,255,.2); }
+.secondary-btn .btn-ic, .back-btn .btn-ic { background: rgba(229,25,43,.16); color: #ff5a67; }
+.back-btn .btn-ic { width: 24px; height: 24px; }
+[data-action^="delete"] .btn-ic { background: rgba(255,70,90,.15); color: #ff8a94; }
+.icon-btn .btn-ic { background: none !important; width: auto; height: auto; color: inherit; }
+.btn-ic svg { width: 18px; height: 18px; }
+
+.study-ratings { gap: 10px; }
+.study-rate { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 84px; justify-content: center; border-radius: 16px; font-size: 14px; font-weight: 700; }
+.study-rate .btn-ic { width: 34px; height: 34px; border-radius: 11px; background: rgba(255,255,255,.1); }
+.study-rate .btn-ic svg { width: 20px; height: 20px; }
+.study-main-action, .study-unknown-action { min-width: 0; }
+.speak-btn, .fs-btn { background: var(--panel2); border: 1px solid var(--line); color: #ff5a67; border-radius: 12px; }
+.pref-chip { border-radius: 12px; padding: 9px 14px; }
+.pref-chip.is-on { background: var(--brand); border-color: #ff4b59; box-shadow: none; }
+.study-card { border-top: 1px solid var(--line); }
+.study-card.is-revealed { border-color: rgba(61,220,151,.5); box-shadow: none; }
+.study-divider { background: var(--brand); }
+.study-kicker, .study-answer-label { letter-spacing: .12em; }
+.answer-input { background: #0a0a0c; border: 1px solid var(--line); border-radius: 14px; }
+.answer-input:focus { border-color: var(--brand2); box-shadow: none; }
+.mobile-nav { background: #0e0e11; border: 1px solid var(--line); border-radius: 18px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.mobile-nav .nav-btn { border-radius: 13px; color: #9a9aa3; }
+.mobile-nav .nav-btn.active { background: rgba(229,25,43,.16); color: #fff; box-shadow: none; }
+.mobile-nav .nav-btn.active .nav-icon { color: #ff5a67; }
+.local-badge { background: transparent; border: 1px solid var(--line); }
 </style>
 <!-- ENGLISHRUSH PWA HEAD -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -2846,19 +2902,35 @@ if (tg) {
     }
 }
 
+const iconTone = d => `<path d="${d}" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="${d}"/>`;
+
+// Собственный набор иконок: контур + мягкая заливка.
 const UI_ICONS = {
-    home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/>',
-    tasks: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
-    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v15.5M8 7h8M8 11h7"/>',
-    layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
-    award: '<circle cx="12" cy="8" r="5"/><path d="m8.5 12-1 9 4.5-3 4.5 3-1-9"/>',
-    folder: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-    bulb: '<path d="M9 18h6M10 22h4"/><path d="M8.5 14.5a7 7 0 1 1 7 0c-.8.6-1.5 1.5-1.5 2.5h-4c0-1-.7-1.9-1.5-2.5Z"/>',
-    search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
-    edit: '<path d="m15 5 4 4"/><path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16z"/>',
-    close: '<path d="m18 6-12 12M6 6l12 12"/>',
-    spark: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
-    volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'
+    home: iconTone("M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"),
+    tasks: iconTone("M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z") + '<path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
+    book: iconTone("M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z") + '<path d="M9 8h6"/>',
+    layers: iconTone("m12 3 9 5-9 5-9-5z") + '<path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5"/>',
+    award: iconTone("M12 3a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z") + '<path d="m8.5 13.5-1 7.5 4.5-2.7 4.5 2.7-1-7.5"/>',
+    folder: iconTone("M3 7a2 2 0 0 1 2-2h4.5l2 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"),
+    bulb: iconTone("M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z") + '<path d="M9.8 19.5h4.4"/>',
+    search: iconTone("M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z") + '<path d="m15.5 15.5 5 5"/>',
+    edit: iconTone("M5 19l.8-4L16 4.8a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L9 18.2z"),
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    spark: iconTone("M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"),
+    volume: iconTone("M4 9.5h3L12 5.5v13L7 14.5H4z") + '<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/>',
+    play: iconTone("M8 5.2v13.6a1 1 0 0 0 1.5.9l10.8-6.8a1 1 0 0 0 0-1.8L9.5 4.3A1 1 0 0 0 8 5.2z"),
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    import: '<path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M5 17v1.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V17"/>',
+    copy: iconTone("M9 9h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z") + '<path d="M16 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+    eye: iconTone("M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z") + '<circle cx="12" cy="12" r="2.6"/>',
+    unsure: iconTone("M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z") + '<path d="M9.8 9.6a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 1.9M12 16.6v.1"/>',
+    bolt: iconTone("M13 3 5.5 13.5H11L10 21l8.5-11H13z"),
+    flame: iconTone("M12 3c.8 3 4.5 4.8 4.5 9.3A4.5 4.5 0 0 1 12 17a4.5 4.5 0 0 1-4.5-4.7c0-1.8.9-3 1.8-3.8.2 1.2.8 2 1.8 2.3C10.5 8 10.6 5.3 12 3z"),
+    trash: iconTone("M6.5 7.5h11l-.8 11a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.8z") + '<path d="M4.5 7.5h15M9.5 7.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/>',
+    back: '<path d="M10 6 4 12l6 6M4.5 12H20"/>',
+    next: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    repeat: '<path d="M4 11a7.5 7.5 0 0 1 13-4.5L19.5 9M20 13a7.5 7.5 0 0 1-13 4.5L4.5 15"/><path d="M19.5 4.5V9H15M4.5 19.5V15H9"/>'
 };
 
 function uiIcon(name, size = 22) {
@@ -2869,7 +2941,7 @@ function uiIcon(name, size = 22) {
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.8"
+        stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true">${UI_ICONS[name] || UI_ICONS.book}</svg>`;
@@ -3056,6 +3128,49 @@ function toggleFullscreen() {
             document.documentElement.requestFullscreen();
         }
     } catch (error) { /* не поддерживается */ }
+}
+
+function decorateButtons() {
+    const byAction = {
+        "new-task": "plus", "new-word": "plus", "bulk-words": "import",
+        "export-task": "copy", "start-study-task": "play", "start-study-all": "play",
+        "repeat-study-task": "repeat", "study-reveal": "eye", "study-dont-know": "unsure",
+        "study-continue": "next", "exit-study": "back", "delete-task": "trash",
+        "delete-word": "trash", "edit-task": "edit", "edit-word": "edit", "open-task": "next"
+    };
+    const byRating = { hard: "flame", good: "check", easy: "bolt" };
+
+    app.querySelectorAll("button").forEach(button => {
+        if (button.querySelector(".btn-ic")) return;
+        if (button.classList.contains("nav-btn") || button.classList.contains("pref-chip")) return;
+
+        const action = button.dataset.action;
+
+        // Крестик удаления заменяем на корзину.
+        if (action && (action.startsWith("delete") || action.startsWith("edit"))) {
+            button.querySelectorAll("svg").forEach(icon => icon.remove());
+        }
+
+        if (button.querySelector("svg")) return;
+
+        let name = byAction[action];
+
+        if (action === "study-rate") name = byRating[button.dataset.rating];
+        if (action === "navigate") name = button.classList.contains("back-btn") ? "back" : button.dataset.view === "words" ? "book" : "tasks";
+        if (!name && button.type === "submit") name = "check";
+        if (!name) return;
+
+        // Убираем символы-«картинки» из текста: ＋ ← →
+        button.childNodes.forEach(node => {
+            if (node.nodeType === 3 && node.textContent.trim()) {
+                node.textContent = node.textContent
+                    .replace(/^\s*[＋+←]\s*/, "")
+                    .replace(/\s*→\s*$/, "");
+            }
+        });
+
+        button.insertAdjacentHTML("afterbegin", `<span class="btn-ic">${uiIcon(name, 18)}</span>`);
+    });
 }
 
 function setSyncStatus(status) {
@@ -4428,7 +4543,7 @@ function renderStudy() {
                 ${isReverse ? speakButton(word.english) : ""}
             </div>
             ${typed ? `
-                <div class="typed-line ${typed.result === "close" ? "is-close" : "is-bad"}">
+                <div class="typed-line ${typed.result === "correct" ? "is-ok" : typed.result === "close" ? "is-close" : "is-bad"}">
                     Твой ответ: ${escapeHtml(typed.value)}
                 </div>` : ""}`;
     } else if (useTyping) {
@@ -4583,6 +4698,7 @@ function render() {
         ${renderModal()}`;
 
     updateTelegramBackButton();
+    decorateButtons();
 
     if (currentView === "study") {
         const answerInput = app.querySelector(".answer-input");
