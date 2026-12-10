@@ -2918,9 +2918,70 @@ h1 { font-size: clamp(26px, 6vw, 34px); } h2 { font-size: 20px; } h3 { font-size
 .chip-zone:empty::before { content: "Нажимай слова по порядку"; color: var(--muted); font-size: 14px; align-self: center; }
 .chip-zone.no-border:empty::before { content: none; }
 .chip-zone > .chip { flex: 0 1 auto; }
+
+/* ===== v9: пухлый шрифт, крупные объёмные кнопки, минимум лишнего ===== */
+:root { --font: "Nunito", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+    --bg: #0c0c0f; --panel: #15151a; --panel2: #1d1d23; --panel3: #26262d; --line: #2a2a31;
+    --brand: #f0434b; --brand2: #ff5c63; --brand-d: #a3161f; --r-card: 24px; --r-btn: 18px; }
+html, body, button, input, textarea { font-family: var(--font); }
+html, body { background: var(--bg); }
+body { font-size: 16px; font-weight: 600; }
+h1, h2, h3, .study-word, .sent-text, .hero h2 { font-weight: 900; letter-spacing: -.01em; }
+h1 { font-size: clamp(28px, 7vw, 38px); }
+.learning-overview, .study-stage-note, .study-footnote, .topbar-label, .hero p, .stats .stat-card:nth-child(4) { display: none !important; }
+.stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat-card { padding: 16px; }
+
+.stat-card, .task-card, .word-card, .hero, .notice, .study-card, .modal, .sent-row { background: var(--panel); border: 2px solid var(--line); border-radius: var(--r-card); box-shadow: none; }
+.hero h2 { font-size: clamp(28px, 7vw, 40px); }
+.study-card { border-radius: 28px; min-height: clamp(260px, 38vh, 380px); }
+.task-card:hover { border-color: #3a3a42; }
+
+/* объёмные кнопки */
+.primary-btn, .secondary-btn, .danger-btn, .back-btn { border: 0; font-weight: 900; font-size: 16px; min-height: 52px; border-radius: var(--r-btn); transition: transform .12s, box-shadow .12s, background .2s; }
+.primary-btn { background: var(--brand); color: #fff; box-shadow: 0 5px 0 var(--brand-d); }
+.primary-btn:hover { background: var(--brand2); transform: none; }
+.secondary-btn, .back-btn, .danger-btn { background: var(--panel3); color: #fff; box-shadow: 0 5px 0 #111114; }
+.secondary-btn:hover, .back-btn:hover, .danger-btn:hover { background: #30303a; transform: none; }
+.danger-btn, [data-action^="delete"] { color: #ff8a90; }
+.back-btn { min-height: 44px; box-shadow: 0 4px 0 #111114; }
+.primary-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--brand-d); }
+.secondary-btn:active, .back-btn:active, .danger-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #111114; }
+.icon-btn, .speak-btn, .fs-btn, .close-btn { border: 0; background: var(--panel3); border-radius: 14px; }
+.btn-ic svg { width: 20px; height: 20px; }
+
+.study-rate { border: 0; border-radius: var(--r-btn); background: var(--panel3); box-shadow: 0 5px 0 #111114; font-weight: 900; font-size: 15px; }
+.study-rate:active { transform: translateY(4px); box-shadow: 0 1px 0 #111114; }
+.rate-hard { color: #ff9298; background: #30181b; }
+.rate-good { color: #fff; }
+.rate-easy { color: #7ff0c0; background: #14302a; }
+
+.study-progress, .learning-progress-track { height: 12px; border-radius: 99px; background: var(--panel3); }
+.study-progress-fill, .learning-progress-track span { border-radius: 99px; background: var(--brand); }
+.answer-input { border: 2px solid var(--line); border-radius: var(--r-btn); font-weight: 800; }
+.pref-chip { border: 2px solid var(--line); border-radius: 14px; font-weight: 800; }
+
+.mobile-nav { border: 2px solid var(--line); border-radius: 26px; background: rgba(21,21,26,.97); }
+.mobile-nav .nav-btn { font-weight: 800; }
+.mobile-nav .nav-btn.active { background: var(--panel3); color: #fff; }
+
+.sent-text { font-size: clamp(24px, 6.5vw, 34px); }
+.sent-step { border: 2px solid var(--line); font-weight: 800; }
+.sent-step.is-now { border-color: var(--brand); }
+.sent-row.is-now { border-color: var(--brand); }
+.word-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; margin-top: 20px; }
+.word-block { border: 2px solid #34343c; border-bottom-width: 5px; border-radius: 16px; background: var(--panel3); color: #fff; font-weight: 800; font-size: 19px; padding: 10px 16px; min-height: 50px; max-width: 100%; overflow-wrap: anywhere; }
+.word-block:not(.is-open) span { visibility: hidden; }
+.word-block:not(.is-open):active { transform: translateY(3px); border-bottom-width: 2px; }
+.word-block.is-open { display: inline-flex; align-items: center; border-color: rgba(52,211,153,.55); background: rgba(52,211,153,.12); color: #c7f9e6; animation: pop .35s var(--ease); }
+.home-section-actions { display: flex; width: auto; }
+.home-section-actions > [data-view="words"] { display: none; }
 </style>
 <!-- ENGLISHRUSH PWA HEAD -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -3260,9 +3321,9 @@ function decorateButtons() {
         "study-continue": "next", "exit-study": "back", "delete-task": "trash",
         "delete-word": "trash", "edit-task": "edit", "edit-word": "edit", "open-task": "next",
         "new-course": "plus", "sentence-study": "play", "open-course": "next", "s-next": "next",
-        "s-hint": "bulb", "s-typing": "edit", "s-exit": "back", "s-skip": "unsure"
+        "s-open": "eye", "s-reveal": "eye", "s-exit": "back"
     };
-    const byRating = { hard: "flame", good: "check", easy: "bolt" };
+    const byRating = { hard: "flame", again: "flame", good: "check", easy: "bolt" };
 
     app.querySelectorAll("button").forEach(button => {
         if (button.querySelector(".btn-ic")) return;
@@ -3279,7 +3340,7 @@ function decorateButtons() {
 
         let name = byAction[action];
 
-        if (action === "study-rate") name = byRating[button.dataset.rating];
+        if (action === "study-rate" || action === "s-rate") name = byRating[button.dataset.rating];
         if (action === "navigate") name = button.classList.contains("back-btn") ? "back" : button.dataset.view === "words" ? "book" : "tasks";
         if (!name && button.type === "submit") name = "check";
         if (!name) return;
@@ -4852,20 +4913,13 @@ function currentSentenceItem() {
     return item ? { entry, item } : null;
 }
 
-function buildBank() {
-    const cur = currentSentenceItem();
-    if (!cur) return;
-    sentenceSession.built = [];
-    sentenceSession.bank = shuffleInPlace(sentTokens(cur.item.english).map(text => ({ text })));
-}
-
-// Новое предложение сначала показываем целиком (stage 0), дальше всё делается в одном экране сборки (stage 1).
 function prepareSentenceCard() {
     const session = sentenceSession;
     const cur = currentSentenceItem();
-    Object.assign(session, { result: null, mistakes: 0, typing: false, flash: -1, wrongRun: 0, hintOn: false });
+    session.result = null;
+    session.opened = 0;
+    // Новое предложение сначала показываем целиком, остальное — карточка «вспомни».
     session.stage = cur && cur.entry.mode === "learn" && !cur.entry.tries ? 0 : 1;
-    buildBank();
 }
 
 function startSentenceSession(taskId) {
@@ -4877,7 +4931,7 @@ function startSentenceSession(taskId) {
         .map(item => ({ id: item.id, mode: "review", tries: 0 }));
     const next = nextUnlearned(task);
     if (next) queue.push({ id: next.id, mode: "learn", tries: 0 });
-    sentenceSession = { taskId, queue, pos: 0, stage: 0, built: [], bank: [], result: null, learnedNow: 0 };
+    sentenceSession = { taskId, queue, pos: 0, stage: 0, opened: 0, learnedNow: 0 };
     prepareSentenceCard();
     currentView = "sstudy";
     currentTaskId = taskId;
@@ -4901,82 +4955,31 @@ function advanceSentence() {
     prepareSentenceCard();
 }
 
-function expectedToken() {
-    const cur = currentSentenceItem();
-    const tokens = cur ? sentTokens(cur.item.english) : [];
-    return tokens[sentenceSession.built.length] === undefined ? null : sentNorm(tokens[sentenceSession.built.length]);
-}
-
-function finishCard(ok, close) {
-    const session = sentenceSession;
-    const cur = currentSentenceItem();
-    session.result = { ok, close: Boolean(close) };
-    if (ok) speakText(cur.item.english);
-}
-
-// Каждое касание проверяется сразу: верное слово встаёт на место, неверное «трясётся».
-function pickToken(index) {
-    const session = sentenceSession;
-    const cur = currentSentenceItem();
-    if (!cur || session.result || session.stage !== 1 || session.typing) return;
-    const token = session.bank[index];
-    if (!token) return;
-
-    if (sentNorm(token.text) === expectedToken()) {
-        session.built.push(session.bank.splice(index, 1)[0]);
-        session.wrongRun = 0;
-        session.hintOn = false;
-        session.flash = -1;
-        if (!session.bank.length) finishCard(true);
-    } else {
-        session.mistakes += 1;
-        session.wrongRun += 1;
-        session.flash = index;
-        setTimeout(() => {
-            if (sentenceSession === session && session.flash === index) {
-                session.flash = -1;
-                if (currentView === "sstudy") render();
-            }
-        }, 550);
-    }
-}
-
-function submitSentenceAnswer(value) {
-    const session = sentenceSession;
-    const cur = currentSentenceItem();
-    if (!session || !cur || !session.typing || session.result) return;
-    const verdict = checkSentence(value, cur.item.english);
-    if (verdict === "empty") { showToast("Напиши предложение или нажми «Не знаю»"); return; }
-    if (verdict === "wrong") session.mistakes += 2;
-    finishCard(verdict !== "wrong", verdict === "close");
-    render();
-}
-
-// Выучено, если не больше одной ошибки/подсказки. Иначе предложение вернётся чуть позже в этой же тренировке.
-function completeCard(cur) {
+// Оценка: again — забыл, good — помню, easy — легко.
+function rateSentence(cur, rating) {
     const session = sentenceSession;
     const { entry, item } = cur;
     const st = sl(item);
-    const good = session.mistakes <= 1;
+    const forgot = rating === "again";
 
     if (entry.mode === "learn") {
-        if (good || entry.tries >= 2) {
+        if (!forgot || entry.tries >= 2) {
             st.learned = true;
-            st.level = 0;
-            st.due = Date.now() + (good ? REVIEW_DAYS[0] * DAY_MS : 3600000);
+            st.level = rating === "easy" ? 1 : 0;
+            st.due = Date.now() + (forgot ? 3600000 : REVIEW_DAYS[st.level] * DAY_MS);
             session.learnedNow += 1;
         } else {
             st.lapses += 1;
             session.queue.splice(Math.min(session.pos + 3, session.queue.length), 0,
                 { id: entry.id, mode: "learn", tries: entry.tries + 1 });
         }
-    } else if (good) {
-        st.level = Math.min(st.level + 1, REVIEW_DAYS.length - 1);
-        st.due = Date.now() + REVIEW_DAYS[st.level] * DAY_MS;
-    } else {
+    } else if (forgot) {
         st.level = 0;
         st.due = Date.now() + 10 * 60000;
         st.lapses += 1;
+    } else {
+        st.level = Math.min(st.level + (rating === "easy" ? 2 : 1), REVIEW_DAYS.length - 1);
+        st.due = Date.now() + REVIEW_DAYS[st.level] * DAY_MS;
     }
 
     touchItem(item);
@@ -4995,14 +4998,13 @@ function handleSentenceAction(action, button) {
     const cur = currentSentenceItem();
     if (!session || !cur) return;
 
-    if (action === "s-pick") pickToken(Number(data.index));
-    else if (action === "s-hint" && !session.result) { session.hintOn = true; session.mistakes += 1; }
-    else if (action === "s-typing" && !session.result) session.typing = !session.typing;
-    else if (action === "s-skip" && !session.result) { session.mistakes += 2; finishCard(false); }
-    else if (action === "s-next") {
-        if (session.stage === 0) session.stage = 1;
-        else if (session.result) completeCard(cur);
+    if (action === "s-next" && session.stage === 0) session.stage = 1;
+    else if (action === "s-open" && session.stage === 1) {
+        session.opened += 1;
+        if (session.opened >= sentTokens(cur.item.english).length) { session.stage = 2; speakText(cur.item.english); }
     }
+    else if (action === "s-reveal" && session.stage === 1) { session.stage = 2; speakText(cur.item.english); }
+    else if (action === "s-rate" && session.stage === 2) { rateSentence(cur, data.rating); return render(); }
     render();
 }
 
@@ -5124,46 +5126,31 @@ function renderSentenceStudy() {
 
     const { item, entry } = cur;
     const p = sentenceProgress(task);
-    const result = session.result;
     const en = escapeHtml(item.english);
-    const ru = `<div class="sent-text">${escapeHtml(item.russian)}</div>`;
+    const ruText = escapeHtml(item.russian);
     const percent = p.total ? Math.round(p.learned / p.total * 100) : 0;
     const speak = canSpeak()
         ? `<button class="speak-btn" type="button" data-action="speak" data-text="${en}" aria-label="Озвучить">${uiIcon("volume", 18)}</button>` : "";
-
-    const tag = entry.mode === "review" ? "Повторение" : entry.tries ? `Новое · попытка ${entry.tries + 1}` : "Новое предложение";
+    const tag = entry.mode === "review" ? "Повторение" : entry.tries ? `Попытка ${entry.tries + 1}` : "Новое";
     let body, actions;
 
     if (session.stage === 0) {
-        body = `<div class="study-kicker">СМОТРИ И ЗАПОМИНАЙ</div><div class="sent-text">${en}</div>${speak}<div class="sent-sub">${escapeHtml(item.russian)}</div>`;
-        actions = `<button class="primary-btn" data-action="s-next">Понятно, собирать</button>`;
+        body = `<div class="study-kicker">ЗАПОМНИ</div><div class="sent-text">${en}</div>${speak}<div class="sent-sub">${ruText}</div>`;
+        actions = `<button class="primary-btn" data-action="s-next">Запомнил</button>`;
+    } else if (session.stage === 1) {
+        const blocks = sentTokens(item.english).map((word, i) => i < session.opened
+            ? `<span class="word-block is-open">${escapeHtml(word)}</span>`
+            : `<button class="word-block" type="button" data-action="s-open"><span>${escapeHtml(word)}</span></button>`).join("");
+        body = `<div class="study-kicker">ВСПОМНИ ПО-АНГЛИЙСКИ</div><div class="sent-text">${ruText}</div><div class="word-row">${blocks}</div><div class="sent-sub">Нажимай на слова: они открываются по одному</div>`;
+        actions = `<button class="secondary-btn" data-action="s-open">Подсказка</button><button class="primary-btn" data-action="s-reveal">Показать</button>`;
     } else {
-        const expected = expectedToken();
-        const hintIndex = (session.hintOn || session.wrongRun >= 2)
-            ? session.bank.findIndex(token => sentNorm(token.text) === expected) : -1;
-        const built = session.built.map(token => `<span class="chip is-done">${escapeHtml(token.text)}</span>`).join("");
-        const bank = session.bank.map((token, i) =>
-            `<button class="chip ${i === session.flash ? "is-wrong" : ""} ${i === hintIndex ? "is-hint" : ""}" type="button" data-action="s-pick" data-index="${i}">${escapeHtml(token.text)}</button>`).join("");
-
-        let middle;
-        if (result) {
-            middle = `<div class="chip-zone">${en}</div>
-                <div class="sent-feedback ${result.ok ? "is-ok" : "is-bad"}">${result.ok
-                    ? (session.mistakes <= 1 ? (entry.mode === "learn" ? "Верно! Предложение выучено" : "Верно!") : "Верно, но с ошибками. Скоро повторим")
-                    : "Не совсем. Правильный ответ выше. Скоро повторим"}</div>
-                ${speak}`;
-        } else if (session.typing) {
-            middle = `<form id="sentence-form" class="answer-form" autocomplete="off"><input class="answer-input" name="answer" type="text" placeholder="Напиши по-английски" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></form>`;
-        } else {
-            middle = `<div class="chip-zone">${built}</div><div class="chip-zone no-border">${bank}</div>`;
-        }
-
-        body = `<div class="study-kicker">СОБЕРИ ПО-АНГЛИЙСКИ</div>${ru}${middle}`;
-        actions = result
-            ? `<button class="primary-btn" data-action="s-next">Дальше</button>`
-            : session.typing
-                ? `<button class="primary-btn" type="submit" form="sentence-form">Проверить</button><button class="secondary-btn" data-action="s-typing">Собирать словами</button><button class="secondary-btn" data-action="s-skip">Не знаю</button>`
-                : `<button class="secondary-btn" data-action="s-hint">Подсказка</button><button class="secondary-btn" data-action="s-typing">Написать</button>`;
+        body = `<div class="study-kicker">ПРАВИЛЬНО</div><div class="sent-text">${en}</div>${speak}<div class="sent-sub">${ruText}</div>`;
+        actions = `<div class="study-rating-title">Как вспомнилось?</div>
+            <div class="study-ratings">
+                <button class="study-rate rate-hard" data-action="s-rate" data-rating="again">Забыл</button>
+                <button class="study-rate rate-good" data-action="s-rate" data-rating="good">Помню</button>
+                <button class="study-rate rate-easy" data-action="s-rate" data-rating="easy">Легко</button>
+            </div>`;
     }
 
     return `
@@ -5176,7 +5163,7 @@ function renderSentenceStudy() {
             <div class="study-progress"><div class="study-progress-fill" style="width:${percent}%"></div></div>
             <div class="sent-steps"><span class="sent-step is-now">${tag}</span></div>
             <div class="study-card">${body}</div>
-            <div class="study-actions">${actions}</div>
+            ${session.stage === 2 ? actions : `<div class="study-actions">${actions}</div>`}
         </section>`;
 }
 
@@ -5572,12 +5559,6 @@ app.addEventListener("submit", event => {
     if (form.id === "course-form") {
         event.preventDefault();
         submitCourse(form);
-        return;
-    }
-
-    if (form.id === "sentence-form") {
-        event.preventDefault();
-        submitSentenceAnswer(new FormData(form).get("answer"));
         return;
     }
 
